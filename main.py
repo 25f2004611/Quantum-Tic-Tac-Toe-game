@@ -75,7 +75,3 @@ while True:
     current_player=switch_player(current_player)
         
 
-# make_move(cell,current_player)
-# switch_player(current_player)
-# make_move(2,"O")
-# display_board()
