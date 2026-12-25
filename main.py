@@ -1,77 +1,67 @@
-board=[None]*9
+from board import create_board, display_board
+from quantum_move import quantum_move
+from quantum_graph import create_graph, add_quantum_move, detect_cycles
+from measurement import measure_move
+from game_logic import check_winner, check_draw
 
-#display the board
-def display_board():
-   
-    for i in range(0,9,3):
-        rows=[]
-        for j in range(i,i+3):
-            if board[j] is None:
-                rows.append(str(j))
-            else:
-                rows.append(board[j])
-        print(" | ".join(rows))
-        if i<6:
-           print("----------")
-                        
-# make move 
-def make_move(cell,player):
-    if cell <0 or cell > 8:
-        print("Invalid move")
-        return False
-    if board[cell] is not None:
-        print("cell is already occupied")
-        return False
-    board[cell]=player
-    return True
+board = create_board()
+G = create_graph()
 
-#Switching the players after valid move
-def switch_player(current_player):
-    if current_player=="X":
-        return "O"
-    else:
-        return "X"
+players = ["X", "O"]
+turn = 0
 
-
-#  Winning Conditions
-def check_winner():
-    winning_combinations=[
-        (0,1,2),(3,4,5),(6,7,8),
-        (0,3,6),(1,4,7),(2,5,8),
-        (0,4,8),(2,4,6)
-    ]
-    for a,b,c in winning_combinations:
-        if(board[a] is not None and board[a]==board[b]==board[c]):
-            return board[a]
-    return None
-
-
-# Main game loop
-while True:
-    current_player=input("Who will start the game? (X/O): ").upper() #choose the player
-    if current_player=="X" or current_player=="O":
-        break
-    else:
-        print("Invalid choice! Please enter either X or O.")
+print("QUANTUM TIC-TAC-TOE")
 
 while True:
-    display_board()
+
+    player = players[turn % 2]
+
+    print("\nCurrent board:")
+    display_board(board)
+
+    print(f"\nPlayer {player}'s turn")
+
     try:
-         cell=int(input(f"Player {current_player}, choose a cell(0-8): "))
-    except ValueError:
-        print("please enter a valid number!")
-        continue
-    if not make_move(cell,current_player):
-        continue
-    winner=check_winner()
-    if winner is not None:
-        display_board()
-        print(f"Congratulations! Player {winner} wins!")
-        break
-    if all (cell is not None for cell in board):
-        display_board()
-        print("Game Draw!")
-        break
-    current_player=switch_player(current_player)
-        
+        a = int(input("Select first cell (0-8): "))
+        b = int(input("Select second cell (0-8): "))
 
+        if not (0 <= a <= 8 and 0 <= b <= 8):
+            print("Choose cells between 0 and 8.")
+            continue
+
+        if a == b or board[a] is not None or board[b] is not None:
+            print("Choose two different empty cells.")
+            continue
+
+        qc = quantum_move(a, b)
+
+        # Measure the move ancilla
+        outcome = measure_move(qc)
+
+        selected_cell = a if outcome == 0 else b
+
+        board[selected_cell] = player
+
+        add_quantum_move(G, a, b)
+
+        cycles = detect_cycles(G)
+        print("Detected cycles:", cycles)
+
+        winner = check_winner(board)
+
+        if winner:
+            display_board(board)
+            print(f"Player {winner} wins!")
+            break
+
+        if check_draw(board):
+            display_board(board)
+            print("Game is a draw!")
+            break
+
+        turn += 1
+
+    except ValueError as error:
+        print("Invalid input:", error)
+
+print("\nGame over!")
