@@ -1,10 +1,29 @@
-header {
-    text-align: center;
-    padding: 35px 10px;
+:root {
+    --gold-black: #2E2425;
+    --can-can: #D08A99;
+    --sparkling-mint: #A5DED2;
+    --pink-slipper: #EACBD0;
+    --roman-white: #DFEDEB;
 }
 
-header p {
-    color: var(--sparkling-mint);
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--gold-black);
+    color: var(--roman-white);
+    font-family: monospace;
+}
+
+header {
+    text-align: center;
+    padding: 30px 10px;
+}
+
+h1, h2 {
+    color: var(--can-can);
 }
 
 main {
@@ -15,7 +34,12 @@ main {
 
 .panel {
     width: min(100%, 420px);
+    background: var(--roman-white);
+    color: var(--gold-black);
+    border: 4px solid var(--can-can);
+    padding: 20px;
     text-align: center;
+    box-shadow: 6px 6px 0 var(--can-can);
 }
 
 .game-board {
@@ -27,9 +51,12 @@ main {
 
 .cell {
     aspect-ratio: 1;
-    font-size: 30px;
-    font-family: 'Press Start 2P', monospace;
+    font-size: 28px;
+    background: var(--pink-slipper);
+    color: var(--gold-black);
+    border: 3px solid var(--gold-black);
     box-shadow: 4px 4px 0 var(--can-can);
+    cursor: pointer;
 }
 
 .cell.x {
@@ -40,7 +67,13 @@ main {
     background: var(--sparkling-mint);
 }
 
-#status {
-    color: var(--gold-black);
-    font-weight: bold;
+.cell.selected {
+    outline: 4px dashed var(--can-can);
+}
+
+#reset-button {
+    background: var(--can-can);
+    padding: 12px 20px;
+    border: 2px solid var(--gold-black);
+    cursor: pointer;
 }

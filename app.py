@@ -1,6 +1,10 @@
 from flask import Flask, render_template, request, jsonify
 
+from quantum_move import quantum_move as build_quantum_move
+from measurement import measure_move
+
 app = Flask(__name__)
+
 
 @app.route("/")
 def home():
@@ -10,26 +14,38 @@ def home():
 @app.route("/api/quantum-move", methods=["POST"])
 def quantum_move_api():
 
-    data = request.get_json()
+    try:
+        data = request.get_json()
 
-    cell_a = data.get("cell_a")
-    cell_b = data.get("cell_b")
+        cell_a = data.get("cell_a")
+        cell_b = data.get("cell_b")
 
-    if not isinstance(cell_a, int) or not isinstance(cell_b, int):
-        return jsonify({"error": "Cell positions must be integers"}), 400
+        # Validate input types
+        if type(cell_a) is not int or type(cell_b) is not int:
+            return jsonify({"error": "Cell positions must be integers"}), 400
 
-    if not (0 <= cell_a <= 8 and 0 <= cell_b <= 8):
-        return jsonify({"error": "Invalid cell position"}), 400
+        # Create quantum circuit
+        qc = build_quantum_move(cell_a, cell_b)
 
-    if cell_a == cell_b:
-        return jsonify({"error": "Choose two different cells"}), 400
+        # Measure ancilla
+        outcome = measure_move(qc)
 
-    return jsonify({
-        "status": "success",
-        "message": "Quantum move request received!",
-        "cell_a": cell_a,
-        "cell_b": cell_b
-    })
+        # Select cell based on measurement
+        selected_cell = cell_a if outcome == 0 else cell_b
+
+        return jsonify({
+            "status": "success",
+            "measurement": outcome,
+            "selected_cell": selected_cell,
+            "message": f"Quantum move selected cell {selected_cell + 1}"
+        })
+
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+    except Exception as error:
+        app.logger.exception("Quantum move failed")
+        return jsonify({"error": "Quantum operation failed"}), 500
 
 
 if __name__ == "__main__":
