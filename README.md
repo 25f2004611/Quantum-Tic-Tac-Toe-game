@@ -1,4 +1,4 @@
-# Tic-tac-Toe-Quantum-Computing
+# Quantum-Computing-Tic-tac-Toe
 
 🎮 Quantum Tic-Tac-Toe
 
@@ -19,13 +19,21 @@ Built using Python, Qiskit, Flask, HTML, CSS, and JavaScript, the project explor
 🛠️ Tech Stack
 
 Technology| Purpose
+
 Python| Core programming and game logic
+
 Qiskit| Quantum circuit creation and execution
+
 Flask| Backend and API integration
+
 HTML5| Webpage structure
+
 CSS3| Styling and pixel-art interface
+
 JavaScript| Game interactions and frontend logic
+
 VS Code| Development environment
+
 Git & GitHub| Version control and project hosting
 
 🧠 Quantum Concepts
